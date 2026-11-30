@@ -1,5 +1,4 @@
 const STATUS: Record<string, string> = {
-  '-1': 'Delayed',
   '0': 'Pending',
   '1': 'In progress',
   '2': 'Review',
@@ -9,6 +8,10 @@ const PRIORITY: Record<string, string> = { '0': 'Low', '1': 'Normal', '2': 'High
 const PROJECT_STATUS: Record<string, string> = { '-1': 'Delayed', '0': 'Active', '1': 'Finished', '2': 'Archived' };
 
 export const statusName = (value: unknown): string => STATUS[String(value)] ?? String(value ?? '');
+
+/** Task status with the computed delay of API 1.5.0, e.g. "In progress (delayed)". */
+export const taskStatusName = (task: { status?: unknown; is_delayed?: boolean | null }): string =>
+  task.is_delayed ? `${statusName(task.status)} (delayed)` : statusName(task.status);
 export const priorityName = (value: unknown): string => PRIORITY[String(value)] ?? String(value ?? '');
 export const projectStatusName = (value: unknown): string => PROJECT_STATUS[String(value)] ?? String(value ?? '');
 

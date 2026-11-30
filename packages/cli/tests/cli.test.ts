@@ -140,12 +140,22 @@ describe('commands', () => {
         date_end: '2026-12-01',
         project: { id: 3, title: 'Web' },
       },
+      {
+        id: 102,
+        title: 'Late task',
+        status: 0,
+        is_delayed: true,
+        priority: 1,
+        date_end: '2026-11-01',
+        project: { id: 3, title: 'Web' },
+      },
     ];
     h.mock.push(MockFetch.json(tasks), MockFetch.json(tasks));
 
     expect(await h.exec('tasks', 'my', '--project', '3')).toBe(0);
     expect(output()).toMatch(/ID\s+Status\s+Priority\s+End\s+Project\s+Title/);
     expect(output()).toMatch(/101\s+In progress\s+High\s+2026-12-01\s+Web\s+Write docs/);
+    expect(output()).toMatch(/102\s+Pending \(delayed\)\s+Normal\s+2026-11-01\s+Web\s+Late task/);
     expect(decodeURIComponent(h.mock.requests.at(-1)?.url.search ?? '')).toBe('?params[projects][]=3');
 
     h.out.length = 0;

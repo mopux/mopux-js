@@ -1,6 +1,6 @@
 import { type ProjectSummary, type TaskDetail, type TaskPriority, type TaskStatus, Upload } from '@mopux/sdk';
 import { UsageError } from '../errors.js';
-import { details, priorityName, projectStatusName, statusName, table, truncate } from '../output.js';
+import { details, priorityName, projectStatusName, statusName, table, taskStatusName, truncate } from '../output.js';
 import { arg, type Command, flag, positiveInt, str, strings } from './command.js';
 
 const STATUS_WORDS: Record<string, TaskStatus> = {
@@ -39,7 +39,7 @@ function taskDetails(task: TaskDetail): string {
     ['Task', `#${task.id} ${task.title ?? ''}`],
     ['Project', task.project ? `${task.project.title} (#${task.project.id})` : undefined],
     ['Group', task.group ? `${task.group.title} (#${task.group.id})` : undefined],
-    ['Status', statusName(task.status)],
+    ['Status', taskStatusName(task)],
     ['Priority', priorityName(task.priority)],
     ['Start', task.date_start],
     ['End', task.date_end],
@@ -127,7 +127,7 @@ export const board: Command = {
             ['ID', 'Status', 'Priority', 'End', 'Assignees', 'Title'],
             group.tasks.map((task) => [
               task.id,
-              statusName(task.status),
+              taskStatusName(task),
               priorityName(task.priority),
               task.date_end,
               truncate(task.assignees?.map((user) => user.name).join(', ') ?? '', 30),
@@ -166,7 +166,7 @@ export const tasksMy: Command = {
         ['ID', 'Status', 'Priority', 'End', 'Project', 'Title'],
         tasks.map((task) => [
           task.id,
-          statusName(task.status),
+          taskStatusName(task),
           priorityName(task.priority),
           task.date_end,
           truncate(task.project?.title ?? '', 30),
