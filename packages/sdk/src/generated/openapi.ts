@@ -603,7 +603,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtener foco de un grupo de tareas */
+        /**
+         * Obtener la vista de progreso de un grupo de tareas
+         * @description Devuelve las tareas del grupo por estado. El Foco personal reúne las tareas que fija cada usuario.
+         */
         get: operations["taskGroupsFocus"];
         put?: never;
         post?: never;
@@ -1593,6 +1596,8 @@ export interface components {
             title?: string;
             description?: string | null;
             status?: components["schemas"]["TaskStatusRead"];
+            /** @description La tarea sigue abierta y su fecha de fin es anterior a hoy en la zona horaria de la instalación. */
+            is_delayed?: boolean;
             priority?: components["schemas"]["TaskPriority"];
             date_start?: string | null;
             date_end?: string | null;
@@ -1636,6 +1641,8 @@ export interface components {
             title?: string;
             description?: string | null;
             status?: components["schemas"]["TaskStatusRead"];
+            /** @description La tarea sigue abierta y su fecha de fin es anterior a hoy en la zona horaria de la instalación. */
+            is_delayed?: boolean;
             priority?: components["schemas"]["TaskPriority"];
             project_position?: number | null;
             group_position?: number | null;
@@ -1680,12 +1687,12 @@ export interface components {
          */
         ProjectStatus: 0 | 1 | 2 | -1;
         /**
-         * @description Estado de una tarea en las respuestas: 0 pendiente, 1 en curso, 2 en revisión, 3 hecha, -1 retrasada (solo lectura, no se puede enviar).
+         * @description Estado de una tarea en las respuestas: 0 pendiente, 1 en curso, 2 en revisión, 3 hecha.
          * @enum {integer}
          */
-        TaskStatusRead: 0 | 1 | 2 | 3 | -1;
+        TaskStatusRead: 0 | 1 | 2 | 3;
         /**
-         * @description 0 pending, 1 in progress, 2 review, 3 done. -1 (delayed) is readable but not writable.
+         * @description 0 pending, 1 in progress, 2 review, 3 done.
          * @enum {integer}
          */
         TaskStatus: 0 | 1 | 2 | 3;
@@ -2206,7 +2213,7 @@ export interface operations {
             query?: {
                 /** @description Texto a buscar en el título. */
                 search?: string;
-                /** @description Filtros adicionales. Solo se usa `projects` (IDs de proyecto). Se envía como array en la query (`params[projects][]=12`) o como JSON serializado (`params={"projects":[12]}`). */
+                /** @description Filtros por proyecto (`projects`) y estado (`status`). Usa `params[status][]=delayed` para tareas abiertas que vencieron antes de hoy, o pasa los filtros como JSON serializado. */
                 params?: {
                     projects?: number[];
                 };
@@ -2929,6 +2936,7 @@ export interface operations {
                                     doing?: number;
                                     revision?: number;
                                     done?: number;
+                                    /** @description Tareas retrasadas, incluidas también en el recuento de su estado real. */
                                     delayed?: number;
                                 };
                             }[];
@@ -2967,7 +2975,7 @@ export interface operations {
                 archived?: 0 | 1;
                 /** @description Texto a buscar en el título de las tareas. */
                 search?: string | null;
-                /** @description Filtros por IDs de usuario, estados y prioridades. Se envía como array en la query (`params[users][]=5&params[status][]=1`) o como JSON serializado. */
+                /** @description Filtros por IDs de usuario, estados y prioridades. `params[status][]=delayed` incluye tareas abiertas que vencieron antes de hoy. Se puede combinar con estados numéricos en la query o en el JSON serializado. */
                 params?: {
                     users?: number[];
                     status?: number[];
@@ -3299,7 +3307,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Foco recuperado */
+            /** @description Vista de progreso recuperada */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3346,7 +3354,7 @@ export interface operations {
                                 doing: number;
                                 revision: number;
                                 done: number;
-                                /** @description Tareas retrasadas (status -1). */
+                                /** @description Tareas sin terminar cuya fecha de fin es anterior a hoy en la zona horaria de la instalación. Se cuentan también en su estado real. */
                                 delayed: number;
                                 /** @description Suma de todos los contadores. */
                                 total: number;

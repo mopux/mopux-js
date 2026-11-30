@@ -118,7 +118,7 @@ export class WebhookEvent<E extends string = string> {
     const id = integer(task.id, 'webhook.data.task.id');
     const title = string(task.title, 'webhook.data.task.title');
     const status = integer(task.status, 'webhook.data.task.status');
-    if (status !== -1 && status !== 0 && status !== 1 && status !== 2 && status !== 3) {
+    if (status !== 0 && status !== 1 && status !== 2 && status !== 3) {
       throw new InvalidWebhookPayloadError('webhook.data.task.status', 'expected a task status');
     }
     const parsed: TaskDetail = { ...task, id, title, status };

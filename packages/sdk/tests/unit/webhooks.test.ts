@@ -69,6 +69,15 @@ describe('verifyWebhookSignature', () => {
 });
 
 describe('parseWebhookEvent', () => {
+  it('rejects -1 as the current task status', async () => {
+    const name = 'task.updated';
+    const data = { task: { ...taskDetail, status: -1 } };
+    const body = JSON.stringify({ ...events.envelope, event: name, data });
+    const event = await parseWebhookEvent(body, signedHeaders(body, name), secret);
+
+    expect(() => event.task()).toThrow(InvalidWebhookPayloadError);
+  });
+
   it.each(Object.entries(events.events))('parses %s', async (name, fixture) => {
     const task = name.startsWith('task.') && name !== 'task.deleted' ? taskDetail : null;
     const data = task ? { ...fixture, task } : fixture;

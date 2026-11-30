@@ -43,19 +43,21 @@ describe('requests', () => {
     const mock = new MockFetch().push(MockFetch.json([]));
     const mopux = new Mopux({ baseUrl: 'https://acme.test', token: async () => 'from-vault', fetch: mock.fetch });
 
-    await mopux.tasks.my({ search: 'web', projectIds: [3, 4] });
+    await mopux.tasks.my({ search: 'web', projectIds: [3, 4], statuses: ['delayed'] });
 
     const request = mock.assertSent('GET', 'tasks/my');
     expect(request.headers.get('authorization')).toBe('Bearer from-vault');
-    expect(decodeURIComponent(request.url.search)).toBe('?search=web&params[projects][]=3&params[projects][]=4');
+    expect(decodeURIComponent(request.url.search)).toBe(
+      '?search=web&params[projects][]=3&params[projects][]=4&params[status][]=delayed',
+    );
   });
 
   it('sends booleans as 1/0 and leaves out undefined filters', async () => {
     const mock = new MockFetch().push(MockFetch.json({ id: 12, task_groups: [] }));
-    await client(mock).projects.board(12, { statuses: [0, 1] });
+    await client(mock).projects.board(12, { statuses: [0, 1, 'delayed'] });
 
     expect(decodeURIComponent(mock.requests[0]?.url.search ?? '')).toBe(
-      '?archived=0&params[status][]=0&params[status][]=1',
+      '?archived=0&params[status][]=0&params[status][]=1&params[status][]=delayed',
     );
   });
 

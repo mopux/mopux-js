@@ -113,7 +113,7 @@ await mopux.tasks.update(101, {
 
 Read task assignees from `assignees` on task responses and task webhooks. Use `update()` with `assignees` to add, remove, or replace them.
 
-Hours are `HH:MM` (also accepted as minutes in `updateHours()`); the API returns them as `HH:MM:SS`. Status `-1` (delayed) is read only.
+Hours are `HH:MM` (also accepted as minutes in `updateHours()`); the API returns them as `HH:MM:SS`. Read `is_delayed` for the delay flag and pass `statuses: ['delayed']` to filter the project board or My Tasks.
 
 ### Comments and documents
 

@@ -10,7 +10,7 @@ import type {
   RequestBody,
   ResponseData,
   TaskPriority,
-  TaskStatusRead,
+  TaskStatusFilter,
 } from '../types.js';
 import * as v from '../validate.js';
 import { Resource } from './resource.js';
@@ -27,7 +27,7 @@ export interface BoardOptions {
   includeArchived?: boolean;
   /** Only tasks assigned to these users. */
   users?: number[];
-  statuses?: TaskStatusRead[];
+  statuses?: TaskStatusFilter[];
   priorities?: TaskPriority[];
 }
 

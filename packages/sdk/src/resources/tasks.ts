@@ -10,6 +10,7 @@ import type {
   TaskDetail,
   TaskPriority,
   TaskStatus,
+  TaskStatusFilter,
   TaskSummary,
   TaskUpdateInput,
   Touch,
@@ -28,6 +29,7 @@ export type HoursInput = string | number | null;
 export interface MyTasksOptions {
   search?: string;
   projectIds?: number[];
+  statuses?: TaskStatusFilter[];
 }
 
 export class Tasks extends Resource {
@@ -69,9 +71,13 @@ export class Tasks extends Resource {
 
   /** Tasks assigned to the user: open ones and those done in the last 15 days. Not paginated. */
   async my(options: MyTasksOptions = {}): Promise<TaskSummary[]> {
+    const params = {
+      ...(options.projectIds?.length ? { projects: v.ids(options.projectIds, 'projectIds') } : {}),
+      ...(options.statuses?.length ? { status: options.statuses } : {}),
+    };
     const response = await this.connector.get('tasks/my', {
       search: options.search,
-      params: options.projectIds?.length ? { projects: v.ids(options.projectIds, 'projectIds') } : undefined,
+      params: Object.keys(params).length === 0 ? undefined : params,
     });
     return (response.data ?? []) as TaskSummary[];
   }
@@ -86,7 +92,7 @@ export class Tasks extends Resource {
 
   async updateStatus(taskId: number, status: TaskStatus): Promise<TaskDetail> {
     if (![0, 1, 2, 3].includes(status)) {
-      throw new InvalidInputError('status', 'must be 0, 1, 2 or 3 (delayed, -1, is read only).');
+      throw new InvalidInputError('status', 'must be 0, 1, 2 or 3.');
     }
     return this.patchTask(taskId, 'status', { status });
   }

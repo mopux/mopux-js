@@ -39,6 +39,8 @@ export type TaskDetail = Schemas['TaskDetail'];
 export type TaskBoard = Schemas['TaskBoard'];
 export type TaskStatus = Schemas['TaskStatus'];
 export type TaskStatusRead = Schemas['TaskStatusRead'];
+/** Task filter values, including the computed overdue condition. */
+export type TaskStatusFilter = TaskStatusRead | 'delayed';
 export type TaskPriority = Schemas['TaskPriority'];
 export type AssigneeMutation = Schemas['AssigneeMutation'];
 export type TaskCreateInput = Schemas['TaskCreateInput'];
@@ -53,6 +55,6 @@ export type Touch = Schemas['Touch'];
 export type TeamInvitation = Schemas['TeamInvitation'];
 export type UserBrief = Schemas['UserBrief'];
 
-/** Task status values that can be written (`-1`, delayed, is read only). */
+/** Task status values. */
 export const TaskStatuses = { Pending: 0, InProgress: 1, Review: 2, Done: 3 } as const;
 export const TaskPriorities = { Low: 0, Normal: 1, High: 2, Maximum: 9 } as const;
