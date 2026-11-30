@@ -2216,6 +2216,7 @@ export interface operations {
                 /** @description Filtros por proyecto (`projects`) y estado (`status`). Usa `params[status][]=delayed` para tareas abiertas que vencieron antes de hoy, o pasa los filtros como JSON serializado. */
                 params?: {
                     projects?: number[];
+                    status?: ((0 | 1 | 2 | 3) | "delayed")[];
                 };
             };
             header?: never;
@@ -2237,6 +2238,7 @@ export interface operations {
             };
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
         };
     };
@@ -2978,7 +2980,7 @@ export interface operations {
                 /** @description Filtros por IDs de usuario, estados y prioridades. `params[status][]=delayed` incluye tareas abiertas que vencieron antes de hoy. Se puede combinar con estados numéricos en la query o en el JSON serializado. */
                 params?: {
                     users?: number[];
-                    status?: number[];
+                    status?: ((0 | 1 | 2 | 3) | "delayed")[];
                     priority?: number[];
                 };
             };
