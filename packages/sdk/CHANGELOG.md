@@ -4,6 +4,8 @@ All notable changes to `@mopux/sdk` are documented here. The project follows [Se
 
 ## Unreleased
 
+## 0.3.0 - 2026-11-30
+
 Targets Mopux API 1.5.0.
 
 ### Added
