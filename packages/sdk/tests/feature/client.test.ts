@@ -23,6 +23,10 @@ function client(mock: MockFetch, retry: RetryPolicy | object = { sleep: async ()
 }
 
 describe('requests', () => {
+  it('exposes assignee mutations through task updates', () => {
+    expect(client(new MockFetch()).tasks).not.toHaveProperty('assign');
+  });
+
   it('sends the token, JSON headers and the SDK user agent, and unwraps data', async () => {
     const mock = new MockFetch().push(MockFetch.json({ id: 12, title: 'Web' }));
     const project = await client(mock).projects.show(12);

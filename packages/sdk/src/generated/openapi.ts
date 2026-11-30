@@ -686,9 +686,12 @@ export interface paths {
          *     desconocidos. Una omisión conserva el valor actual; null borra
          *     descripción, fechas u horas. `assignees` es una mutación explícita:
          *     { operation: add|remove|replace, user_ids: [ids] }. add/remove exigen
-         *     al menos un id; replace con [] deja la tarea sin responsable. Todos los
-         *     ids deben ser miembros del proyecto. La fecha final combinada debe
-         *     cumplir fin >= inicio. Las horas usan HH:MM y se guardan como HH:MM:SS.
+         *     al menos un id y replace con [] deja la tarea sin Responsables.
+         *     Solo pueden entrar Miembros activos del Proyecto. Si se intenta añadir
+         *     a alguien que no lo es, responde 422 con `data.errors.assignees`.
+         *     También se puede retirar a quien ya no es Miembro. La fecha final
+         *     combinada debe cumplir fin >= inicio. Las horas usan HH:MM y se guardan
+         *     como HH:MM:SS.
          */
         patch: operations["tasksUpdate"];
         trace?: never;
@@ -725,26 +728,6 @@ export interface paths {
         head?: never;
         /** Cambiar prioridad de tarea */
         patch: operations["tasksUpdatePriority"];
-        trace?: never;
-    };
-    "/api/v1/tasks/{taskId}/assign": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Asignar/desasignar tarea
-         * @description Un ID **añade** ese usuario a los responsables (sin quitar a los demás) y lo deja como responsable principal (`assigned_to`); `null` quita a todos. Para sustituir el conjunto completo usa `PATCH /api/v1/tasks/{taskId}` con `assignees`. Si el usuario no es miembro activo del proyecto responde 422 con `data.errors.assignee_id`.
-         */
-        patch: operations["tasksAssign"];
         trace?: never;
     };
     "/api/v1/tasks/{taskId}/title": {
@@ -1526,8 +1509,6 @@ export interface components {
                 old_assigned_ids?: number[];
                 assigned_names?: string[];
                 old_assigned_names?: string[];
-                assigned_to?: number | null;
-                old_assigned_to?: number | null;
                 added_ids?: number[];
                 removed_ids?: number[];
                 added_names?: string[];
@@ -1617,7 +1598,6 @@ export interface components {
             date_end?: string | null;
             hours_expected?: string | null;
             hours_inverted?: string | null;
-            assigned_to?: number | null;
             project?: components["schemas"]["ProjectBrief"];
             group?: components["schemas"]["GroupBrief"];
             assignees?: components["schemas"]["UserBrief"][];
@@ -1664,7 +1644,6 @@ export interface components {
             date_end?: string | null;
             hours_expected?: string | null;
             hours_inverted?: string | null;
-            assigned_to?: number | null;
             assignees?: components["schemas"]["UserBrief"][];
             comments_count?: number | null;
             medias_count?: number | null;
@@ -3617,41 +3596,6 @@ export interface operations {
         };
         responses: {
             /** @description Prioridad actualizada */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiSuccess"] & {
-                        data?: components["schemas"]["TaskDetail"];
-                    };
-                };
-            };
-            401: components["responses"]["Error401"];
-            403: components["responses"]["Error403"];
-            404: components["responses"]["Error404"];
-            422: components["responses"]["Error422"];
-            429: components["responses"]["Error429"];
-        };
-    };
-    tasksAssign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                taskId: components["parameters"]["taskId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    assignee_id?: number | null;
-                };
-            };
-        };
-        responses: {
-            /** @description Asignación actualizada */
             200: {
                 headers: {
                     [name: string]: unknown;

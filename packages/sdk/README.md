@@ -2,7 +2,7 @@
 
 Official TypeScript client for the [Mopux](https://www.mopux.com) API (`/api/v1`).
 
-- Every API operation covered (71/71), checked against the OpenAPI spec in CI.
+- Every API operation covered (70/70), checked against the OpenAPI spec in CI.
 - Types generated from the OpenAPI spec: responses come back exactly as the API sends them (`snake_case`).
 - No runtime dependencies: native `fetch`, `FormData` and `Blob`. ESM and CommonJS.
 - Safe by default: retries rate-limited requests and failed reads, **never** retries a write whose outcome is unknown.
@@ -110,6 +110,8 @@ await mopux.tasks.update(101, {
   assignees: { operation: 'add', user_ids: [8] }, // or 'remove' / 'replace'
 });
 ```
+
+Read task assignees from `assignees` on task responses and task webhooks. Use `update()` with `assignees` to add, remove, or replace them.
 
 Hours are `HH:MM` (also accepted as minutes in `updateHours()`); the API returns them as `HH:MM:SS`. Status `-1` (delayed) is read only.
 

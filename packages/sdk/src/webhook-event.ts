@@ -131,7 +131,7 @@ export class WebhookEvent<E extends string = string> {
     for (const key of ['description', 'hours_expected', 'hours_inverted'] as const) {
       if (Object.hasOwn(task, key)) parsed[key] = nullable(task[key], `webhook.data.task.${key}`, string);
     }
-    for (const key of ['assigned_to', 'comments_count', 'medias_count'] as const) {
+    for (const key of ['comments_count', 'medias_count'] as const) {
       if (Object.hasOwn(task, key)) parsed[key] = nullable(task[key], `webhook.data.task.${key}`, integer);
     }
     for (const key of ['date_start', 'date_end', 'created_at', 'updated_at'] as const) {

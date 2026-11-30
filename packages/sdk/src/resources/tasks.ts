@@ -95,11 +95,6 @@ export class Tasks extends Resource {
     return this.patchTask(taskId, 'priority', { priority });
   }
 
-  /** Legacy single assignment (null unassigns everybody). Prefer update() with `assignees`. */
-  async assign(taskId: number, userId: number | null): Promise<TaskDetail> {
-    return this.patchTask(taskId, 'assign', { assignee_id: userId === null ? null : v.id(userId, 'userId') });
-  }
-
   /** Moves the task to a group of the same or another project. */
   async move(taskId: number, projectId: number, groupId: number): Promise<MovedTask> {
     const response = await this.connector.patch(path(taskId, 'move'), {

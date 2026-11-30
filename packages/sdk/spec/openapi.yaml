@@ -1631,9 +1631,12 @@ paths:
         desconocidos. Una omisión conserva el valor actual; null borra
         descripción, fechas u horas. `assignees` es una mutación explícita:
         { operation: add|remove|replace, user_ids: [ids] }. add/remove exigen
-        al menos un id; replace con [] deja la tarea sin responsable. Todos los
-        ids deben ser miembros del proyecto. La fecha final combinada debe
-        cumplir fin >= inicio. Las horas usan HH:MM y se guardan como HH:MM:SS.
+        al menos un id y replace con [] deja la tarea sin Responsables.
+        Solo pueden entrar Miembros activos del Proyecto. Si se intenta añadir
+        a alguien que no lo es, responde 422 con `data.errors.assignees`.
+        También se puede retirar a quien ya no es Miembro. La fecha final
+        combinada debe cumplir fin >= inicio. Las horas usan HH:MM y se guardan
+        como HH:MM:SS.
       parameters:
         - $ref: '#/components/parameters/taskId'
       requestBody:
@@ -1755,46 +1758,6 @@ paths:
       responses:
         '200':
           description: Prioridad actualizada
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/ApiSuccess'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/TaskDetail'
-        '401':
-          $ref: '#/components/responses/Error401'
-        '403':
-          $ref: '#/components/responses/Error403'
-        '404':
-          $ref: '#/components/responses/Error404'
-        '422':
-          $ref: '#/components/responses/Error422'
-        '429': { $ref: '#/components/responses/Error429' }
-
-  /api/v1/tasks/{taskId}/assign:
-    patch:
-      operationId: tasksAssign
-      tags: [Tasks]
-      summary: Asignar/desasignar tarea
-      description: 'Un ID **añade** ese usuario a los responsables (sin quitar a los demás) y lo deja como responsable principal (`assigned_to`); `null` quita a todos. Para sustituir el conjunto completo usa `PATCH /api/v1/tasks/{taskId}` con `assignees`. Si el usuario no es miembro activo del proyecto responde 422 con `data.errors.assignee_id`.'
-      parameters:
-        - $ref: '#/components/parameters/taskId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                assignee_id:
-                  type: [integer, 'null']
-                  minimum: 1
-      responses:
-        '200':
-          description: Asignación actualizada
           content:
             application/json:
               schema:
@@ -3401,8 +3364,6 @@ components:
                 old_assigned_ids: { type: array, items: { type: integer } }
                 assigned_names: { type: array, items: { type: string } }
                 old_assigned_names: { type: array, items: { type: string } }
-                assigned_to: { type: [integer, 'null'] }
-                old_assigned_to: { type: [integer, 'null'] }
                 added_ids: { type: array, items: { type: integer } }
                 removed_ids: { type: array, items: { type: integer } }
                 added_names: { type: array, items: { type: string } }
@@ -3529,7 +3490,6 @@ components:
         date_end: { type: [string, 'null'] }
         hours_expected: { type: [string, 'null'] }
         hours_inverted: { type: [string, 'null'] }
-        assigned_to: { type: [integer, 'null'] }
         project: { $ref: '#/components/schemas/ProjectBrief' }
         group: { $ref: '#/components/schemas/GroupBrief' }
         assignees:
@@ -3589,7 +3549,6 @@ components:
         date_end: { type: [string, 'null'] }
         hours_expected: { type: [string, 'null'] }
         hours_inverted: { type: [string, 'null'] }
-        assigned_to: { type: [integer, 'null'] }
         assignees:
           type: array
           items:
