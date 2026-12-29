@@ -3,6 +3,7 @@ import { Auth } from './resources/auth.js';
 import { Comments } from './resources/comments.js';
 import { Notifications } from './resources/notifications.js';
 import { Projects } from './resources/projects.js';
+import { Tags } from './resources/tags.js';
 import { TaskGroups } from './resources/task-groups.js';
 import { Tasks } from './resources/tasks.js';
 import { Team, TeamInvitations } from './resources/team.js';
@@ -21,6 +22,7 @@ export class Mopux {
   readonly projects: Projects;
   readonly taskGroups: TaskGroups;
   readonly tasks: Tasks;
+  readonly tags: Tags;
   readonly comments: Comments;
   readonly notifications: Notifications;
   readonly touches: Touches;
@@ -34,6 +36,7 @@ export class Mopux {
     this.projects = new Projects(this.connector);
     this.taskGroups = new TaskGroups(this.connector);
     this.tasks = new Tasks(this.connector);
+    this.tags = new Tags(this.connector);
     this.comments = new Comments(this.connector);
     this.notifications = new Notifications(this.connector);
     this.touches = new Touches(this.connector);

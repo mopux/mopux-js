@@ -9,6 +9,7 @@ export type { AuthTokens } from './resources/auth.js';
 export type { CommentInput } from './resources/comments.js';
 export type { NotificationListOptions } from './resources/notifications.js';
 export type { ActivityOptions, BoardOptions, ProjectListOptions, ProjectStatistics } from './resources/projects.js';
+export type { Tag, TagListOptions } from './resources/tags.js';
 export type {
   GroupPositions,
   GroupStatusSummary,

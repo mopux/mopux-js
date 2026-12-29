@@ -2,7 +2,7 @@
 
 Official TypeScript client for the [Mopux](https://www.mopux.com) API (`/api/v1`).
 
-- Every API operation covered (70/70), checked against the OpenAPI spec in CI.
+- Every API operation covered (71/71), checked against the OpenAPI spec in CI.
 - Types generated from the OpenAPI spec: responses come back exactly as the API sends them (`snake_case`).
 - No runtime dependencies: native `fetch`, `FormData` and `Blob`. ESM and CommonJS.
 - Safe by default: retries rate-limited requests and failed reads, **never** retries a write whose outcome is unknown.
@@ -82,7 +82,7 @@ Changing or resetting the password revokes every token of the user, and API toke
 
 The user needs the "API use" permission, and the installation's plan must include the API; otherwise the API answers `403` (`isPlanRestriction()` tells the plan case apart).
 
-**OAuth.** When the installation enables OAuth, pass the access token the same way. Reads need the `mopux:read` scope and writes `mopux:write`. Tokens created for the MCP connector are rejected by the REST API.
+**OAuth.** When the installation enables OAuth, pass the access token the same way. Reads need the `mopux:read` scope and writes `mopux:write`. Personal tokens with abilities follow the same rule: a read-only agent token (`mopux:read`) gets `403` on any write. Tokens created for the MCP connector are rejected by the REST API.
 
 **Several installations.** Clients are immutable: create one per installation, or derive another token with `mopux.withToken(token)`.
 
@@ -94,6 +94,7 @@ The user needs the "API use" permission, and the installation's plan must includ
 | `mopux.projects` | list, iterate, create, show, update, delete, board, activity, summary, members |
 | `mopux.taskGroups` | create (optionally with up to 4 tasks), reorder, rename, archive, move, copy, create a project, focus, status summary |
 | `mopux.tasks` | create, update, batch update, my tasks, show, delete, single-field updates, move, touches, focus list, documents |
+| `mopux.tags` | task tags in use, optionally in one project |
 | `mopux.comments` | list, iterate, create (with mentions and files), update, delete, reply |
 | `mopux.notifications` | list, iterate, mark read/unread, unread count, delete |
 | `mopux.touches` | list, reply |
@@ -114,6 +115,15 @@ await mopux.tasks.update(101, {
 Read task assignees from `assignees` on task responses and task webhooks. Use `update()` with `assignees` to add, remove, or replace them.
 
 Hours are `HH:MM` (also accepted as minutes in `updateHours()`); the API returns them as `HH:MM:SS`. Read `is_delayed` for the delay flag and pass `statuses: ['delayed']` to filter the project board or My Tasks.
+
+### Tags
+
+Tags are shared by the whole installation and compared case-insensitively. List the ones in use and reuse their names when tagging; filter My Tasks by any of them:
+
+```ts
+const tags = await mopux.tags.list({ projectId: 12 }); // [{ name: 'Urgent', tasks_count: 3 }, ...]
+const urgent = await mopux.tasks.my({ tags: ['urgent'] }); // up to 20 tags
+```
 
 ### Comments and documents
 
@@ -235,7 +245,7 @@ MIT. See [LICENSE](LICENSE).
 
 `verifyWebhookSignature(rawBody, signatureHeader, secret, { tolerance, now })` permite verificar solo la firma. Ambas opciones se expresan en segundos y son opcionales. La tolerancia por defecto admite un desfase de hasta 300 segundos hacia el pasado o el futuro.
 
-El resultado conserva `data` y la marca UTC original en `occurredAt`. Usa `event.is(WebhookEventType.TaskUpdated)` para obtener el tipo OpenAPI de `event.data`, o los accesores `task()`, `changes()`, `previousStatus()`, `assignedUserIds()`, `previousProjectId()` y `previousGroupId()`. Para una tarea borrada, `task()` devuelve `null` y la referencia reducida sigue disponible en `data.task`. Los eventos desconocidos conservan su nombre y sus datos. `deliveryId` identifica la entrega y se mantiene en los reintentos. El `id` del evento se conserva también en los reenvíos manuales.
+El resultado conserva `data` y la marca UTC original en `occurredAt`. Usa `event.is(WebhookEventType.TaskUpdated)` para obtener el tipo OpenAPI de `event.data`, o los accesores `task()`, `changes()`, `previousStatus()`, `assignedUserIds()`, `previousProjectId()`, `previousGroupId()`, `addedTags()` (`task.tagged`) y `removedTags()` (`task.untagged`). En ambos eventos `data.tags` lleva el conjunto final de etiquetas. Para una tarea borrada, `task()` devuelve `null` y la referencia reducida sigue disponible en `data.task`. Los eventos desconocidos conservan su nombre y sus datos. `deliveryId` identifica la entrega y se mantiene en los reintentos. El `id` del evento se conserva también en los reenvíos manuales.
 
 La entrada `@mopux/sdk/webhooks` funciona con Node.js 18+ y en entornos con Web Crypto, como navegadores en contextos seguros y runtimes edge. Guarda el secreto en el servidor.
 

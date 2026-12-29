@@ -50,6 +50,7 @@ const operations: Record<string, (m: Mopux) => Promise<unknown>> = {
   'POST /api/v1/tasks': (m) => m.tasks.create({ project_id: 12, group_id: 7, title: 'x' }),
   'PATCH /api/v1/tasks/batch': (m) => m.tasks.updateBatch([{ id: 101, changes: { task_group_id: 8 } }]),
   'GET /api/v1/tasks/my': (m) => m.tasks.my(),
+  'GET /api/v1/tags': (m) => m.tags.list(),
   'GET /api/v1/tasks/markdown-help': (m) => m.tasks.markdownHelp(),
   'GET /api/v1/tasks/focus': (m) => m.tasks.focus(),
   'POST /api/v1/tasks/{taskId}/focus': (m) => m.tasks.pinFocus(101),
@@ -116,7 +117,7 @@ function matches(template: string, path: string): boolean {
 describe('spec coverage', () => {
   it('maps every operation of the spec, and only those', () => {
     expect(Object.keys(operations).sort()).toEqual(specOperations());
-    expect(specOperations()).toHaveLength(70);
+    expect(specOperations()).toHaveLength(71);
   });
 
   it.each(Object.entries(operations))('%s hits the documented endpoint', async (operation, call) => {

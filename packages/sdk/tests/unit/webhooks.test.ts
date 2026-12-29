@@ -99,6 +99,15 @@ describe('parseWebhookEvent', () => {
     expect(event.assignedUserIds()).toEqual('assigned_user_ids' in data ? data.assigned_user_ids : []);
     expect(event.previousProjectId()).toEqual('previous_project_id' in data ? data.previous_project_id : null);
     expect(event.previousGroupId()).toEqual('previous_group_id' in data ? data.previous_group_id : null);
+    expect(event.addedTags()).toEqual('added_tags' in data ? data.added_tags : []);
+    expect(event.removedTags()).toEqual('removed_tags' in data ? data.removed_tags : []);
+    if (event.is(WebhookEventType.TaskTagged)) {
+      expectTypeOf(event.data.added_tags).toEqualTypeOf<string[]>();
+      expectTypeOf(event.data.tags).toEqualTypeOf<string[]>();
+    }
+    if (event.is(WebhookEventType.TaskUntagged)) {
+      expectTypeOf(event.data.removed_tags).toEqualTypeOf<string[]>();
+    }
     if (event.is(WebhookEventType.Ping)) {
       expectTypeOf(event.data.message).toEqualTypeOf<string | undefined>();
       expect(event.data.message).toBe('Mopux webhook test');

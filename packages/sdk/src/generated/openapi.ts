@@ -118,6 +118,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Etiquetas en uso
+         * @description Etiquetas de tarea que se usan en los proyectos accesibles (o en uno, con `project_id`), con cuántas de esas tareas llevan cada una, ordenadas por nombre. Las etiquetas son de toda la instalación y se comparan sin distinguir mayúsculas: reutiliza estos nombres al etiquetar. Requiere permiso para ver proyectos.
+         */
+        get: operations["tagsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks": {
         parameters: {
             query?: never;
@@ -1301,6 +1321,46 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "task.tagged": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * task.tagged
+         * @description Se han añadido etiquetas a una tarea; `data.added_tags` lleva las añadidas y `data.tags` el conjunto final. Sale junto a `task.updated` y solo si el conjunto de etiquetas cambia. Con el filtro de etiquetas del webhook, solo llega si alguna de `added_tags` está en el filtro (sin distinguir mayúsculas). Si tu receptor vuelve a etiquetar la tarea por API, hazlo idempotente para no provocar un bucle (`actor.via` indica la vía). Solo en instalaciones con webhooks en su plan y contrato (planes personalizados). Verifica `X-Mopux-Signature` sobre el cuerpo sin modificar antes de parsearlo.
+         */
+        post: operations["webhook_taskTagged"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "task.untagged": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * task.untagged
+         * @description Se han quitado etiquetas de una tarea; `data.removed_tags` lleva las quitadas y `data.tags` el conjunto final. Sale junto a `task.updated` y solo si el conjunto de etiquetas cambia. Con el filtro de etiquetas del webhook, solo llega si alguna de `removed_tags` está en el filtro (sin distinguir mayúsculas). Solo en instalaciones con webhooks en su plan y contrato (planes personalizados). Verifica `X-Mopux-Signature` sobre el cuerpo sin modificar antes de parsearlo.
+         */
+        post: operations["webhook_taskUntagged"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     ping: {
         parameters: {
             query?: never;
@@ -1339,7 +1399,7 @@ export interface components {
              */
             id: string;
             /** @enum {string} */
-            event: "task.created" | "task.status_changed" | "task.completed" | "task.assigned" | "task.updated" | "task.moved" | "task.deleted" | "ping";
+            event: "task.created" | "task.status_changed" | "task.completed" | "task.assigned" | "task.updated" | "task.moved" | "task.deleted" | "task.tagged" | "task.untagged" | "ping";
             /**
              * Format: date-time
              * @description Momento del cambio, UTC con Z.
@@ -1391,6 +1451,22 @@ export interface components {
                     date_end?: components["schemas"]["WebhookChange"];
                     tags?: components["schemas"]["WebhookChange"];
                 };
+            };
+        };
+        WebhookTaskTaggedEvent: components["schemas"]["WebhookEnvelope"] & {
+            data?: components["schemas"]["WebhookTaskData"] & {
+                /** @description Etiquetas añadidas, tal como se escribieron. */
+                added_tags: string[];
+                /** @description Etiquetas de la tarea después del cambio. */
+                tags: string[];
+            };
+        };
+        WebhookTaskUntaggedEvent: components["schemas"]["WebhookEnvelope"] & {
+            data?: components["schemas"]["WebhookTaskData"] & {
+                /** @description Etiquetas quitadas. */
+                removed_tags: string[];
+                /** @description Etiquetas de la tarea después del cambio. */
+                tags: string[];
             };
         };
         WebhookTaskMovedEvent: components["schemas"]["WebhookEnvelope"] & {
@@ -1942,7 +2018,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Prohibido: falta permiso (incluido el permiso de uso de la API), el scope OAuth (`mopux:read` para lecturas, `mopux:write` para escrituras) el acceso está bloqueado por facturación (`data.code: billing_access_blocked`) o el plan de la instalación no incluye la API (`data.code: plan_feature_unavailable`, con `data.feature`). */
+        /** @description Prohibido: falta permiso (incluido el permiso de uso de la API), el scope OAuth o la habilidad del token personal (`mopux:read` para lecturas, `mopux:write` para escrituras), el acceso está bloqueado por facturación (`data.code: billing_access_blocked`) o el plan de la instalación no incluye la API (`data.code: plan_feature_unavailable`, con `data.feature`). */
         Error403: {
             headers: {
                 [name: string]: unknown;
@@ -2213,10 +2289,11 @@ export interface operations {
             query?: {
                 /** @description Texto a buscar en el título. */
                 search?: string;
-                /** @description Filtros por proyecto (`projects`) y estado (`status`). Usa `params[status][]=delayed` para tareas abiertas que vencieron antes de hoy, o pasa los filtros como JSON serializado. */
+                /** @description Filtros por proyecto (`projects`), estado (`status`) y etiquetas (`tags`: tareas con alguna de ellas, sin distinguir mayúsculas). Usa `params[status][]=delayed` para tareas abiertas que vencieron antes de hoy, o pasa los filtros como JSON serializado. */
                 params?: {
                     projects?: number[];
                     status?: ((0 | 1 | 2 | 3) | "delayed")[];
+                    tags?: string[];
                 };
             };
             header?: never;
@@ -2238,6 +2315,41 @@ export interface operations {
             };
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+        };
+    };
+    tagsList: {
+        parameters: {
+            query?: {
+                /** @description Solo las etiquetas usadas en este proyecto. */
+                project_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Etiquetas recuperadas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data?: {
+                            tags: {
+                                name: string;
+                                tasks_count: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
             422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
         };
@@ -4674,6 +4786,64 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WebhookTaskDeletedEvent"];
+            };
+        };
+        responses: {
+            /** @description Recibido. Responde en menos de 10 s; cualquier otro resultado se reintenta (1 min, 5 min, 30 min, 2 h, 6 h y 12 h). Un 410 desactiva el webhook. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_taskTagged: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Nombre del evento, igual que `event` en el cuerpo. */
+                "X-Mopux-Event": components["parameters"]["WebhookEventHeader"];
+                /** @description Identificador único de la entrega (uuid). Un reintento conserva el mismo; un reenvío manual usa uno nuevo pero conserva el `id` del evento. Úsalo para descartar duplicados. */
+                "X-Mopux-Delivery": components["parameters"]["WebhookDeliveryHeader"];
+                /** @description t={unix},v1={hex}. v1 = HMAC-SHA256 con el secreto del webhook sobre "{t}.{cuerpo sin modificar}". Compara en tiempo constante y rechaza timestamps de más de 5 minutos. */
+                "X-Mopux-Signature": components["parameters"]["WebhookSignatureHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookTaskTaggedEvent"];
+            };
+        };
+        responses: {
+            /** @description Recibido. Responde en menos de 10 s; cualquier otro resultado se reintenta (1 min, 5 min, 30 min, 2 h, 6 h y 12 h). Un 410 desactiva el webhook. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_taskUntagged: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Nombre del evento, igual que `event` en el cuerpo. */
+                "X-Mopux-Event": components["parameters"]["WebhookEventHeader"];
+                /** @description Identificador único de la entrega (uuid). Un reintento conserva el mismo; un reenvío manual usa uno nuevo pero conserva el `id` del evento. Úsalo para descartar duplicados. */
+                "X-Mopux-Delivery": components["parameters"]["WebhookDeliveryHeader"];
+                /** @description t={unix},v1={hex}. v1 = HMAC-SHA256 con el secreto del webhook sobre "{t}.{cuerpo sin modificar}". Compara en tiempo constante y rechaza timestamps de más de 5 minutos. */
+                "X-Mopux-Signature": components["parameters"]["WebhookSignatureHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookTaskUntaggedEvent"];
             };
         };
         responses: {

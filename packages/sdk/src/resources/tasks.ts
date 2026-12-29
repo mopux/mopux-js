@@ -30,6 +30,8 @@ export interface MyTasksOptions {
   search?: string;
   projectIds?: number[];
   statuses?: TaskStatusFilter[];
+  /** Tasks with any of these tags (case-insensitive). At most 20, each up to 255 characters. */
+  tags?: string[];
 }
 
 export class Tasks extends Resource {
@@ -74,6 +76,7 @@ export class Tasks extends Resource {
     const params = {
       ...(options.projectIds?.length ? { projects: v.ids(options.projectIds, 'projectIds') } : {}),
       ...(options.statuses?.length ? { status: options.statuses } : {}),
+      ...(options.tags?.length ? { tags: tags(options.tags) } : {}),
     };
     const response = await this.connector.get('tasks/my', {
       search: options.search,
@@ -204,4 +207,11 @@ export class Tasks extends Resource {
 
 function path(taskId: number, suffix = ''): string {
   return `tasks/${v.id(taskId, 'taskId')}${suffix === '' ? '' : `/${suffix}`}`;
+}
+
+function tags(values: readonly string[]): string[] {
+  if (values.length > 20) {
+    throw new InvalidInputError('tags', 'provide at most 20 tags.');
+  }
+  return values.map((value) => v.text(value, 'tags', 255));
 }

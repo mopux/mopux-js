@@ -4,6 +4,18 @@ All notable changes to `@mopux/sdk` are documented here. The project follows [Se
 
 ## Unreleased
 
+Targets Mopux API 1.6.0.
+
+### Added
+
+- `tags.list({ projectId })` (`GET /tags`): task tags in use, with how many tasks carry each one.
+- `tags` filter in `tasks.my()`: tasks with any of the given tags, case-insensitive (at most 20).
+- Webhook events `task.tagged` and `task.untagged` (`WebhookEventType.TaskTagged` / `TaskUntagged`), with the `addedTags()` and `removedTags()` accessors.
+
+### Changed
+
+- Synced OpenAPI 1.6.0. Read-only personal agent tokens (`mopux:read`) get `403` on any write.
+
 ## 0.3.0 - 2026-11-30
 
 Targets Mopux API 1.5.0.

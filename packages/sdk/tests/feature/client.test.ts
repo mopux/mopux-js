@@ -52,6 +52,33 @@ describe('requests', () => {
     );
   });
 
+  it('filters My Tasks by tags and rejects more than 20 or empty tags before sending', async () => {
+    const mock = new MockFetch().always(MockFetch.json([]));
+    const mopux = client(mock);
+
+    await mopux.tasks.my({ tags: [' Urgent ', 'web'] });
+
+    expect(decodeURIComponent(mock.requests[0]?.url.search ?? '')).toBe('?params[tags][]=Urgent&params[tags][]=web');
+    await expect(mopux.tasks.my({ tags: Array.from({ length: 21 }, (_, i) => `t${i}`) })).rejects.toThrow(
+      InvalidInputError,
+    );
+    await expect(mopux.tasks.my({ tags: ['  '] })).rejects.toThrow(InvalidInputError);
+    await expect(mopux.tasks.my({ tags: ['x'.repeat(256)] })).rejects.toThrow(InvalidInputError);
+    expect(mock.requests).toHaveLength(1);
+  });
+
+  it('lists the tags in use, optionally for one project', async () => {
+    const tags = [{ name: 'Urgent', tasks_count: 3 }];
+    const mock = new MockFetch().push(MockFetch.json({ tags })).push(MockFetch.json({ tags: [] }));
+    const mopux = client(mock);
+
+    expect(await mopux.tags.list()).toEqual(tags);
+    expect(mock.assertSent('GET', 'tags').url.search).toBe('');
+    expect(await mopux.tags.list({ projectId: 12 })).toEqual([]);
+    expect(mock.requests[1]?.url.search).toBe('?project_id=12');
+    await expect(mopux.tags.list({ projectId: 0 })).rejects.toThrow(InvalidInputError);
+  });
+
   it('sends booleans as 1/0 and leaves out undefined filters', async () => {
     const mock = new MockFetch().push(MockFetch.json({ id: 12, task_groups: [] }));
     await client(mock).projects.board(12, { statuses: [0, 1, 'delayed'] });

@@ -10,6 +10,8 @@ export const WebhookEventType = {
   TaskUpdated: 'task.updated',
   TaskMoved: 'task.moved',
   TaskDeleted: 'task.deleted',
+  TaskTagged: 'task.tagged',
+  TaskUntagged: 'task.untagged',
   Ping: 'ping',
 } as const satisfies Record<string, keyof webhooks>;
 
@@ -207,12 +209,28 @@ export class WebhookEvent<E extends string = string> {
     );
   }
 
+  /** Tags added by a `task.tagged` event, as written; empty for other events. */
+  addedTags(): string[] {
+    return this.strings('added_tags');
+  }
+
+  /** Tags removed by a `task.untagged` event; empty for other events. */
+  removedTags(): string[] {
+    return this.strings('removed_tags');
+  }
+
   previousProjectId(): number | null {
     return this.optionalInteger('previous_project_id');
   }
 
   previousGroupId(): number | null {
     return this.optionalInteger('previous_group_id');
+  }
+
+  private strings(field: string): string[] {
+    return list(this.data[field], `webhook.data.${field}`).map((value, index) =>
+      string(value, `webhook.data.${field}.${index}`),
+    );
   }
 
   private optionalInteger(field: string): number | null {
